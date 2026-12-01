@@ -30,3 +30,20 @@ que cada funcionalidad se haya desarrollado en un solo día.
 
 - Se restauró la fotografía del hogar en la portada.
 - Se agregó la imagen de portada al repositorio público.
+
+## 0.2 — Backend con Node.js, Express y MySQL (2026-11-30)
+
+Segunda entrega académica: el módulo Convivencia pasa a guardar la información
+en una base de datos.
+
+- Se creó la base de datos `nuestro_hogar` con las tablas `integrantes` y
+  `tareas`, relacionadas mediante una llave foránea.
+- Se construyó una API REST con Express (`GET`, `POST`, `PATCH`, `DELETE`) que
+  valida los datos y usa consultas parametrizadas.
+- `tasks.js` dejó de usar `localStorage` y ahora trabaja con la API mediante
+  `fetch()`, a través del nuevo `scripts/api.js`.
+- El resumen de Inicio consulta la API.
+- Los mensajes `alert()` se reemplazaron por avisos dentro de la página con
+  `aria-live` (`scripts/messages.js`).
+- Las credenciales de MySQL se manejan con variables de entorno (`.env`).
+- Se actualizaron el README, la arquitectura, las funcionalidades y el manual.

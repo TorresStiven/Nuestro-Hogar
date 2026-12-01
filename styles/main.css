@@ -1393,3 +1393,66 @@ button, a {
         grid-template-columns: 1fr;
     }
 }
+
+/* MENSAJES DENTRO DE LA PÁGINA (versión 0.2) */
+
+/* Reemplazan a alert(): aparecen junto al formulario sin bloquear la página. */
+.form-message {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    border-radius: 11px;
+}
+
+.form-message:empty {
+    display: none;
+}
+
+.form-message--success,
+.form-message--error,
+.form-message--info {
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    animation: message-in 0.25s ease;
+}
+
+.form-message--success {
+    background: rgba(200, 221, 240, 0.55);
+    border-color: rgba(145, 185, 216, 0.55);
+    color: var(--blue-dark);
+}
+
+.form-message--error {
+    background: rgba(201, 143, 121, 0.14);
+    border-color: rgba(201, 143, 121, 0.45);
+    color: #8A4F3C;
+}
+
+.form-message--info {
+    background: rgba(255, 255, 255, 0.6);
+    border-color: var(--border-glass);
+    color: var(--text-soft);
+}
+
+#task-list-message {
+    margin: 0 0 12px;
+}
+
+button:disabled,
+input:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+@keyframes message-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form-message--success,
+    .form-message--error,
+    .form-message--info {
+        animation: none;
+    }
+}

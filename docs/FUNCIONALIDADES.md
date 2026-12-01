@@ -1,13 +1,13 @@
 # Funcionalidades
 
-Este documento describe qué está implementado en la versión 0.1 y qué sigue
+Este documento describe qué está implementado en la versión 0.2 y qué sigue
 siendo una idea futura.
 
 ## Inicio
 
 - Muestra una bienvenida y la fecha actual.
 - Incluye navegación y accesos a Convivencia e Instantes.
-- Calcula el número de tareas pendientes a partir de los datos locales.
+- Calcula el número de tareas pendientes consultando la API.
 - Identifica compras y fechas especiales como módulos en preparación; todavía
   no registra datos para ellos.
 
@@ -19,8 +19,10 @@ siendo una idea futura.
 - Filtrar la lista por todas, pendientes o completadas.
 - Eliminar tareas.
 - Consultar contadores de tareas y puntos obtenidos por cada integrante.
-- Guardar y recuperar tareas en `localStorage`.
-- Validar los registros guardados antes de mostrarlos.
+- Guardar, actualizar y eliminar tareas en MySQL mediante la API REST.
+- Validar los datos en el navegador y otra vez en el servidor.
+- Mostrar mensajes de confirmación o error dentro de la página (`aria-live`).
+- Avisar cuando el servidor o la base de datos no están disponibles.
 
 Los puntos se suman únicamente por tareas completadas. Representan el esfuerzo
 registrado y no deben interpretarse como una competencia.
@@ -34,14 +36,15 @@ registrado y no deben interpretarse como una competencia.
 - Eliminar un recuerdo junto con su fotografía asociada.
 - Guardar metadatos en `localStorage` y fotografías en IndexedDB.
 - Mostrar un marcador si la fotografía de un recuerdo no está disponible.
+- Mostrar los avisos del formulario dentro de la página en lugar de `alert()`.
 - Validar los datos recuperados antes de utilizarlos.
 
 ## Datos y limitaciones
 
-- La información queda guardada en el navegador y dispositivo actuales.
-- No hay inicio de sesión, backend, sincronización o colaboración entre
-  dispositivos.
-- Limpiar los datos del navegador puede eliminar la información local.
+- Las tareas quedan en MySQL, en el equipo donde corre el servidor.
+- Los recuerdos siguen en el navegador y dispositivo actuales; limpiar los
+  datos del navegador puede eliminarlos.
+- No hay inicio de sesión ni publicación en internet todavía.
 - Compras, inventario, finanzas, recetas, calendario y metas todavía no están
   implementados.
 - La ruleta de tareas es una idea futura y aún no tiene interacción.

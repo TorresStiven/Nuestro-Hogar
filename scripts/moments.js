@@ -24,6 +24,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const gallery = document.getElementById("memoryGallery");
     const totalMoments = document.getElementById("totalMoments");
 
+    // Los avisos se muestran dentro de la página en lugar de usar alert().
+    const formMessage = document.getElementById("memoryMessage");
+    const { showMessage } = window.NuestroHogarMessages;
+
     let previewUrl = null;
 
     // -----------------------------------------
@@ -62,13 +66,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Reviso tipo y tamaño antes de crear la vista previa para evitar archivos no admitidos.
         if (!allowedTypes.includes(file.type)) {
-            alert("Selecciona una imagen JPG, PNG o WEBP.");
+            showMessage(formMessage, "Selecciona una imagen JPG, PNG o WEBP.", "error");
             photoInput.value = "";
             return;
         }
 
         if (file.size > 8 * 1024 * 1024) {
-            alert("La fotografía no puede superar los 8 MB.");
+            showMessage(formMessage, "La fotografía no puede superar los 8 MB.", "error");
             photoInput.value = "";
             return;
         }
@@ -117,12 +121,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const date = dateInput.value;
 
         if (!file) {
-            alert("Selecciona una fotografía.");
+            showMessage(formMessage, "Selecciona una fotografía.", "error");
             return;
         }
 
         if (!title || !date) {
-            alert("Completa el título y la fecha.");
+            showMessage(formMessage, "Completa el título y la fecha.", "error");
             return;
         }
 
@@ -157,14 +161,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
             await renderGallery();
 
-            alert("¡Nuestro recuerdo quedó guardado! ♡");
+            showMessage(formMessage, "¡Nuestro recuerdo quedó guardado! ♡", "success");
 
         } catch (error) {
 
             console.error("Error guardando el recuerdo:", error);
 
-            alert(
-                "No fue posible guardar el recuerdo. Inténtalo nuevamente."
+            showMessage(
+                formMessage,
+                "No fue posible guardar el recuerdo. Inténtalo nuevamente.",
+                "error"
             );
 
         } finally {
@@ -335,7 +341,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             console.error("Error eliminando el recuerdo:", error);
 
-            alert("No fue posible eliminar el recuerdo.");
+            showMessage(formMessage, "No fue posible eliminar el recuerdo.", "error");
         }
     }
 

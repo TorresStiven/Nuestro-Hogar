@@ -4,21 +4,27 @@ Esta guía explica cómo abrir y utilizar la versión actual de Nuestro Hogar.
 
 ## 1. Abrir la aplicación
 
-1. Descarga o clona el repositorio.
-2. Abre la carpeta del proyecto en Visual Studio Code.
-3. Inicia un servidor local con una extensión como Live Server y abre
-   `index.html`.
-4. Usa el menú superior para entrar a **Inicio**, **Convivencia** o **Instantes**.
+Desde la versión 0.2, Convivencia guarda las tareas en MySQL, así que primero
+hay que encender la base de datos y el servidor.
 
-Se recomienda usar un servidor local en lugar de abrir los archivos con
-`file://`, especialmente para que IndexedDB pueda guardar las fotografías de
-los recuerdos.
+1. Inicia MySQL (por ejemplo, el botón **Start** de MySQL en XAMPP).
+2. La primera vez, crea la base de datos ejecutando
+   `database/nuestro_hogar.sql` desde la pestaña **SQL** de phpMyAdmin.
+3. La primera vez, copia `server/.env.example` como `server/.env` y escribe tu
+   usuario y contraseña de MySQL.
+4. En una terminal, dentro de la carpeta `server`, ejecuta `npm install` (solo
+   la primera vez) y luego `npm start`.
+5. Abre **http://localhost:3000** en el navegador.
+6. Usa el menú superior para entrar a **Inicio**, **Convivencia** o **Instantes**.
+
+Si abres `index.html` con doble clic, Convivencia mostrará un aviso pidiendo
+abrir la aplicación desde `http://localhost:3000`.
 
 ## 2. Inicio
 
 La portada presenta el proyecto y contiene accesos directos a los módulos. El
-contador de tareas pendientes se calcula con las tareas guardadas en el
-navegador. Compras y fechas especiales aparecen como módulos en preparación;
+contador de tareas pendientes se calcula con las tareas guardadas en la base
+de datos. Compras y fechas especiales aparecen como módulos en preparación;
 todavía no se pueden administrar desde la aplicación.
 
 ## 3. Organizar tareas en Convivencia
@@ -68,17 +74,19 @@ Se eliminarán tanto los datos del recuerdo como su fotografía asociada.
 
 ## 5. Almacenamiento y privacidad
 
-Las tareas y los datos de los recuerdos se guardan en `localStorage`; las fotos
-del álbum se guardan en IndexedDB. Esta información pertenece al navegador y
-dispositivo actuales: no se sincroniza con otra persona ni con otros
-dispositivos.
+Las tareas se guardan en la base de datos MySQL `nuestro_hogar`, en el equipo
+donde corre el servidor; se conservan aunque cambies de navegador.
 
-Si limpias los datos del sitio o cambias de navegador o dispositivo, puedes
-perder esa información. No hay cuentas ni copia de respaldo en un servidor.
+Los datos de los recuerdos se guardan en `localStorage` y las fotos en
+IndexedDB. Esa información pertenece al navegador y dispositivo actuales: si
+limpias los datos del sitio, puedes perderla. Todavía no hay cuentas de usuario.
 
 ## 6. Si algo no funciona
 
 - Si una tarea no aparece, revisa el filtro seleccionado.
+- Si Convivencia dice que no hay conexión, revisa que MySQL y `npm start` estén
+  encendidos. En `http://localhost:3000/api/salud` puedes comprobar la
+  conexión con la base de datos.
 - Si no se guarda un recuerdo, comprueba el formato y que la fotografía no
   supere 8 MB; también revisa que el título y la fecha estén completos.
 - Si no carga el álbum, abre la aplicación mediante un servidor local y revisa

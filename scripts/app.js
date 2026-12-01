@@ -3,9 +3,6 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // Esta clave debe coincidir con la que usa tasks.js para leer las mismas tareas.
-    const TASKS_STORAGE_KEY = "nuestroHogar_tareas";
-
     // Estos elementos existen en Inicio; otras páginas pueden usar este archivo sin ellos.
     const dateElement = document.getElementById("current-date");
     const pendingTasksCount = document.getElementById("pending-tasks-count");
@@ -27,39 +24,17 @@ document.addEventListener("DOMContentLoaded", () => {
         dateElement.textContent = formattedDate.toUpperCase();
     }
 
-    // El resumen de Inicio se calcula desde localStorage, igual que la lista de Convivencia.
-    if (pendingTasksCount && pendingTasksDescription) {
+    // El resumen de Inicio pide las tareas a la API, la misma fuente que usa Convivencia.
+    async function loadPendingSummary() {
         try {
-            const savedTasks = localStorage.getItem(TASKS_STORAGE_KEY);
-            const parsedTasks = savedTasks ? JSON.parse(savedTasks) : [];
+            const tasks = await window.NuestroHogarApi.getTasks();
 
-            // Si el contenido guardado no es una lista, lo tratamos como un dato dañado.
-            if (!Array.isArray(parsedTasks)) {
-                throw new Error("Los datos guardados de tareas no son una lista.");
+            if (!Array.isArray(tasks)) {
+                throw new Error("El servidor no devolvió una lista de tareas.");
             }
 
-            // Valido la estructura antes de contar para no mostrar resultados incorrectos.
-            const validTasks = parsedTasks.filter(task =>
-                task !== null &&
-                typeof task === "object" &&
-                typeof task.id === "string" &&
-                task.id.length > 0 &&
-                typeof task.title === "string" &&
-                task.title.trim().length > 0 &&
-                ["Stiven", "Ana"].includes(task.assignee) &&
-                Number.isInteger(task.points) &&
-                task.points >= 1 &&
-                task.points <= 5 &&
-                typeof task.date === "string" &&
-                typeof task.completed === "boolean"
-            );
+            const pendingCount = tasks.filter(task => task && task.completed === false).length;
 
-            if (validTasks.length !== parsedTasks.length) {
-                console.warn("Se omitieron tareas guardadas con datos inválidos.");
-            }
-
-            // Solo cuentan las tareas válidas que todavía no se han completado.
-            const pendingCount = validTasks.filter(task => !task.completed).length;
             pendingTasksCount.textContent = pendingCount;
             pendingTasksDescription.textContent =
                 pendingCount === 1
@@ -69,8 +44,12 @@ document.addEventListener("DOMContentLoaded", () => {
             // Mostramos un estado claro en vez de dejar un número de ejemplo como si fuera real.
             console.error("No se pudieron cargar las tareas del inicio:", error);
             pendingTasksCount.textContent = "—";
-            pendingTasksDescription.textContent = "No se pudieron cargar las tareas";
+            pendingTasksDescription.textContent = "Inicia el servidor para ver las tareas";
         }
+    }
+
+    if (pendingTasksCount && pendingTasksDescription && window.NuestroHogarApi) {
+        loadPendingSummary();
     }
 
 });

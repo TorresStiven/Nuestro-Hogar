@@ -15,6 +15,8 @@
     />
 
     <link rel="stylesheet" href="../styles/main.css" />
+    <script src="../scripts/messages.js" defer></script>
+    <script src="../scripts/api.js" defer></script>
     <script src="../scripts/tasks.js" defer></script>
     <script src="../scripts/components.js" defer></script>
   </head>
@@ -42,7 +44,7 @@
           <div class="module-decoration">♡</div>
         </section>
 
-        <!-- Los indicadores se actualizan desde tasks.js usando las tareas guardadas. -->
+        <!-- Los indicadores se actualizan desde tasks.js con las tareas que devuelve la API. -->
         <section class="task-stats">
           <article class="stat-card glass">
             <span class="stat-icon">📋</span>
@@ -157,6 +159,9 @@
                 <button type="submit" class="primary-button form-submit">
                   + Agregar tarea
                 </button>
+
+                <!-- Mensajes del formulario: aria-live hace que se anuncien sin usar alert(). -->
+                <p id="task-message" class="form-message" role="status" aria-live="polite"></p>
               </form>
             </aside>
 
@@ -176,6 +181,8 @@
                   <option value="completed">Completadas</option>
                 </select>
               </div>
+
+              <p id="task-list-message" class="form-message" role="status" aria-live="polite"></p>
 
               <div id="task-list" class="task-list">
                 <div class="empty-state">

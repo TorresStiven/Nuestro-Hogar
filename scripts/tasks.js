@@ -1,9 +1,12 @@
-
 /*
    Módulo de convivencia y tareas
+   Versión 0.2: las tareas se guardan en MySQL a través de la API (api.js).
 */
 
 document.addEventListener("DOMContentLoaded", () => {
+
+    const api = window.NuestroHogarApi;
+    const { showMessage } = window.NuestroHogarMessages;
 
     // ------------------------------------
     // 1. REFERENCIAS A ELEMENTOS HTML
@@ -12,6 +15,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const taskForm = document.getElementById("task-form");
     const taskList = document.getElementById("task-list");
     const taskFilter = document.getElementById("task-filter");
+    const formMessage = document.getElementById("task-message");
+    const listMessage = document.getElementById("task-list-message");
+    const submitButton = taskForm.querySelector('button[type="submit"]');
 
     const pendingCount = document.getElementById("pending-count");
     const completedCount = document.getElementById("completed-count");
@@ -25,17 +31,21 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     // ------------------------------------
-    // 2. ALMACENAMIENTO
+    // 2. DATOS DESDE EL SERVIDOR
     // ------------------------------------
 
-    const STORAGE_KEY = "nuestroHogar_tareas";
+    // Copia en memoria de lo que hay en MySQL; se actualiza después de cada respuesta.
+    let tasks = [];
 
-    // Los datos se revisan al cargarlos porque localStorage puede contener valores antiguos o editados.
+    // Distingue "no hay tareas" de "no se pudieron cargar" para no confundir al usuario.
+    let connectionError = false;
+
+    // Reviso la respuesta del servidor antes de dibujarla, igual que antes con localStorage.
     function isValidTask(task) {
         return task !== null &&
             typeof task === "object" &&
-            typeof task.id === "string" &&
-            task.id.length > 0 &&
+            Number.isInteger(task.id) &&
+            task.id > 0 &&
             typeof task.title === "string" &&
             task.title.trim().length > 0 &&
             ["Stiven", "Ana"].includes(task.assignee) &&
@@ -46,42 +56,40 @@ document.addEventListener("DOMContentLoaded", () => {
             typeof task.completed === "boolean";
     }
 
-    function loadTasks() {
+    async function loadTasks() {
+
+        taskListDescription.textContent = "Cargando actividades...";
+
         try {
-            const savedTasks = localStorage.getItem(STORAGE_KEY);
-            const parsedTasks = savedTasks ? JSON.parse(savedTasks) : [];
+            const serverTasks = await api.getTasks();
 
-            // Una lista es el formato esperado; cualquier otro dato se considera inválido.
-            if (!Array.isArray(parsedTasks)) {
-                throw new Error("Los datos guardados de tareas no son una lista.");
+            if (!Array.isArray(serverTasks)) {
+                throw new Error("El servidor no devolvió una lista de tareas.");
             }
 
-            const validTasks = parsedTasks.filter(isValidTask);
+            tasks = serverTasks.filter(isValidTask);
+            connectionError = false;
 
-            if (validTasks.length !== parsedTasks.length) {
-                console.warn("Se omitieron tareas guardadas con datos inválidos.");
+            if (tasks.length !== serverTasks.length) {
+                console.warn("Se omitieron tareas con datos inválidos.");
             }
 
-            return validTasks;
+            renderTasks();
 
         } catch (error) {
-            console.error("No se pudieron recuperar las tareas:", error);
-            return [];
+            console.error("No se pudieron cargar las tareas:", error);
+            tasks = [];
+            connectionError = true;
+            renderTasks();
+            showMessage(listMessage, error.message, "error", 0);
         }
-    }
-
-    let tasks = loadTasks();
-
-    function saveTasks() {
-        // Guardamos la lista completa para recuperarla al volver a abrir la página.
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     }
 
     // ------------------------------------
     // 3. AGREGAR UNA TAREA
     // ------------------------------------
 
-    taskForm.addEventListener("submit", (event) => {
+    taskForm.addEventListener("submit", async (event) => {
 
         event.preventDefault();
 
@@ -93,30 +101,41 @@ document.addEventListener("DOMContentLoaded", () => {
         const date = document.getElementById("task-date").value;
 
         // Además de los atributos required del HTML, reviso estos valores en JavaScript.
-        if (!title || !["Stiven", "Ana"].includes(assignee)) {
+        if (!title) {
+            showMessage(formMessage, "Escribe qué tarea debemos hacer.", "error");
+            document.getElementById("task-title").focus();
             return;
         }
 
-        // Cada tarea tiene un identificador propio para poder actualizarla o eliminarla.
-        const newTask = {
-            id: crypto.randomUUID(),
-            title: title,
-            assignee: assignee,
-            points: points,
-            date: date,
-            completed: false,
-            createdAt: new Date().toISOString()
-        };
+        if (!["Stiven", "Ana"].includes(assignee)) {
+            showMessage(formMessage, "Selecciona quién se encarga.", "error");
+            return;
+        }
 
-        tasks.push(newTask);
+        // Bloqueo el botón para evitar que un doble clic cree la tarea dos veces.
+        submitButton.disabled = true;
+        submitButton.textContent = "Guardando...";
 
-        saveTasks();
-        renderTasks();
+        try {
+            // El ID ya no lo crea el navegador: lo asigna MySQL (AUTO_INCREMENT).
+            const savedTask = await api.createTask({ title, assignee, points, date });
 
-        taskForm.reset();
+            tasks.push(savedTask);
+            renderTasks();
 
-        // Recuperar el valor predeterminado de puntos.
-        document.getElementById("task-points").value = "3";
+            taskForm.reset();
+            document.getElementById("task-points").value = "3";
+
+            showMessage(formMessage, `Listo: "${savedTask.title}" quedó a cargo de ${savedTask.assignee}.`, "success");
+
+        } catch (error) {
+            console.error("No se pudo guardar la tarea:", error);
+            showMessage(formMessage, error.message, "error");
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "+ Agregar tarea";
+        }
 
     });
 
@@ -124,36 +143,49 @@ document.addEventListener("DOMContentLoaded", () => {
     // 4. COMPLETAR UNA TAREA
     // ------------------------------------
 
-    function toggleTask(taskId) {
+    async function toggleTask(taskId, checkbox) {
 
-        // Creo una nueva lista cambiando únicamente el estado de la tarea seleccionada.
-        tasks = tasks.map(task => {
+        const task = tasks.find(item => item.id === taskId);
+        if (!task) return;
 
-            if (task.id === taskId) {
-                return {
-                    ...task,
-                    completed: !task.completed
-                };
-            }
+        checkbox.disabled = true;
 
-            return task;
-        });
+        try {
+            const updatedTask = await api.setTaskCompleted(taskId, !task.completed);
 
-        saveTasks();
-        renderTasks();
+            // Reemplazo solo la tarea que cambió y conservo las demás.
+            tasks = tasks.map(item => item.id === taskId ? updatedTask : item);
+            renderTasks();
+
+        } catch (error) {
+            console.error("No se pudo actualizar la tarea:", error);
+            // Devuelvo la casilla a su estado real porque el cambio no se guardó.
+            checkbox.checked = task.completed;
+            checkbox.disabled = false;
+            showMessage(listMessage, error.message, "error");
+        }
     }
 
     // ------------------------------------
     // 5. ELIMINAR UNA TAREA
     // ------------------------------------
 
-    function deleteTask(taskId) {
+    async function deleteTask(taskId, button) {
 
-        // Al filtrar por ID se conservan las demás tareas sin modificar sus datos.
-        tasks = tasks.filter(task => task.id !== taskId);
+        button.disabled = true;
 
-        saveTasks();
-        renderTasks();
+        try {
+            await api.deleteTask(taskId);
+
+            tasks = tasks.filter(task => task.id !== taskId);
+            renderTasks();
+            showMessage(listMessage, "Tarea eliminada.", "info");
+
+        } catch (error) {
+            console.error("No se pudo eliminar la tarea:", error);
+            button.disabled = false;
+            showMessage(listMessage, error.message, "error");
+        }
     }
 
     // ------------------------------------
@@ -177,7 +209,6 @@ document.addEventListener("DOMContentLoaded", () => {
         pendingCount.textContent = pending.length;
         completedCount.textContent = completed.length;
 
-        // Los puntos se suman cuando una tarea se completa.
         totalPoints.textContent = pointsStiven + pointsAna;
 
         stivenPoints.textContent = `${pointsStiven} puntos`;
@@ -209,8 +240,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return true;
         });
 
-        taskListDescription.textContent =
-            `${tasks.length} ${tasks.length === 1 ? "actividad registrada" : "actividades registradas"}`;
+        taskListDescription.textContent = connectionError
+            ? "Sin conexión con el servidor"
+            : `${tasks.length} ${tasks.length === 1 ? "actividad registrada" : "actividades registradas"}`;
 
         if (filteredTasks.length === 0) {
 
@@ -219,17 +251,22 @@ document.addEventListener("DOMContentLoaded", () => {
             emptyState.className = "empty-state";
 
             const icon = document.createElement("span");
-            icon.textContent = tasks.length === 0 ? "🏡" : "✨";
-
             const title = document.createElement("h3");
-            title.textContent = tasks.length === 0
-                ? "Comencemos juntos"
-                : "Todo está al día";
-
             const description = document.createElement("p");
-            description.textContent = tasks.length === 0
-                ? "Todavía no hay tareas. Agreguemos nuestra primera actividad."
-                : "No hay actividades en esta categoría.";
+
+            if (connectionError) {
+                icon.textContent = "🔌";
+                title.textContent = "Sin conexión";
+                description.textContent = "Cuando el servidor esté disponible, aquí aparecerán nuestras tareas.";
+            } else if (tasks.length === 0) {
+                icon.textContent = "🏡";
+                title.textContent = "Comencemos juntos";
+                description.textContent = "Todavía no hay tareas. Agreguemos nuestra primera actividad.";
+            } else {
+                icon.textContent = "✨";
+                title.textContent = "Todo está al día";
+                description.textContent = "No hay actividades en esta categoría.";
+            }
 
             emptyState.append(icon, title, description);
             taskList.appendChild(emptyState);
@@ -250,10 +287,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 checkbox.type = "checkbox";
                 checkbox.className = "task-check";
                 checkbox.checked = task.completed;
-                checkbox.setAttribute("aria-label", "Completar tarea");
+                checkbox.setAttribute("aria-label", `Completar tarea: ${task.title}`);
 
                 checkbox.addEventListener("change", () => {
-                    toggleTask(task.id);
+                    toggleTask(task.id, checkbox);
                 });
 
                 // Información de la tarea.
@@ -284,10 +321,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 deleteButton.type = "button";
                 deleteButton.className = "task-delete";
                 deleteButton.textContent = "×";
-                deleteButton.setAttribute("aria-label", "Eliminar tarea");
+                deleteButton.setAttribute("aria-label", `Eliminar tarea: ${task.title}`);
 
                 deleteButton.addEventListener("click", () => {
-                    deleteTask(task.id);
+                    deleteTask(task.id, deleteButton);
                 });
 
                 article.append(
@@ -315,6 +352,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // 9. INICIAR EL MÓDULO
     // ------------------------------------
 
-    renderTasks();
+    loadTasks();
 
 });

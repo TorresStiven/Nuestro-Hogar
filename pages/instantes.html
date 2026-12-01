@@ -18,6 +18,7 @@
     />
     <link rel="stylesheet" href="../styles/main.css" />
 
+    <script src="../scripts/messages.js" defer></script>
     <script src="../scripts/storage.js" defer></script>
     <script src="../scripts/moments.js" defer></script>
     <script src="../scripts/components.js" defer></script>
@@ -115,6 +116,9 @@
               <button type="submit" class="primary-button">
                 Guardar recuerdo ♡
               </button>
+
+              <!-- Mensajes del formulario: reemplazan a alert() y se anuncian con aria-live. -->
+              <p id="memoryMessage" class="form-message" role="status" aria-live="polite"></p>
             </div>
           </form>
         </section>
