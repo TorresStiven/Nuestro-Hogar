@@ -4,11 +4,14 @@ Aplicación web para organizar la convivencia y conservar recuerdos compartidos.
 Es un proyecto académico construido con HTML, CSS y JavaScript en el frontend,
 y con Node.js, Express y MySQL en el backend.
 
-## Estado actual · versión 0.2
+## Estado actual · versión 0.3
 
 - **Inicio:** bienvenida, navegación y resumen de tareas pendientes.
 - **Convivencia:** creación, asignación, seguimiento y filtrado de tareas.
   **Desde la versión 0.2 las tareas se guardan en MySQL** mediante una API REST.
+- **Interfaz (versión 0.3):** hoja `styles/styles.css` con la base del taller
+  adaptada y mejoras de usabilidad y accesibilidad (foco visible, validación
+  visual de campos y diseño responsive).
 - **Nuestros Instantes:** registro de recuerdos con fotografía, descripción y
   fecha. Sigue guardándose en el navegador (`localStorage` e IndexedDB).
 
@@ -88,7 +91,7 @@ Nuestro Hogar/
 │   ├── db.js               Conexión con MySQL
 │   ├── .env.example        Plantilla de configuración
 │   └── package.json
-├── styles/main.css
+├── styles/styles.css
 └── index.html
 ```
 

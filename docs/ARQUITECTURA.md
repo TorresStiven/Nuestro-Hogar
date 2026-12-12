@@ -38,7 +38,7 @@ configurar CORS.
 | `index.html` | Portada, accesos a los módulos y resumen de tareas. |
 | `pages/convivencia.html` | Interfaz de administración de tareas del hogar. |
 | `pages/instantes.html` | Formulario y galería de recuerdos. |
-| `styles/main.css` | Identidad visual, componentes compartidos y reglas responsive. |
+| `styles/styles.css` | Identidad visual, componentes compartidos y reglas responsive. |
 | `scripts/components.js` | Genera la navegación compartida y resalta la página activa. |
 | `scripts/api.js` | Centraliza las peticiones `fetch()` y el manejo de errores HTTP. |
 | `scripts/messages.js` | Muestra avisos dentro de la página en lugar de `alert()`. |

@@ -47,3 +47,20 @@ en una base de datos.
   `aria-live` (`scripts/messages.js`).
 - Las credenciales de MySQL se manejan con variables de entorno (`.env`).
 - Se actualizaron el README, la arquitectura, las funcionalidades y el manual.
+
+## 0.3 — Personalización de la interfaz con CSS (2026-12-12)
+
+Tercera entrega académica: se organiza y amplía la hoja de estilos.
+
+- La hoja de estilos pasa a llamarse `styles/styles.css`, como pide el taller,
+  y se actualizaron los enlaces de las tres páginas.
+- Nueva sección "Base del taller" con los estilos del anexo (formulario,
+  etiquetas, campos, botón de envío con `:hover`, mensajes y título)
+  adaptados a la paleta del proyecto. Se quitaron las reglas repetidas.
+- Nuevas mejoras de usabilidad y accesibilidad: foco visible con teclado
+  (`:focus-visible`), campos inválidos marcados con `:user-invalid`, asterisco
+  automático en campos obligatorios con `:has()`, color de selección,
+  `text-wrap: balance` en los títulos, respeto a `prefers-reduced-motion` y
+  campos de 16 px en celulares para evitar el zoom automático de iOS.
+- La página Nuestros Instantes usa ahora la misma tipografía de títulos que el
+  resto de la aplicación.
